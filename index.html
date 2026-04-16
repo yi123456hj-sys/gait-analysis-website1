@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Gait Analysis | Kyungwoon_University-Weihayi</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="brand">Kyungwoon_University-Weihayi</div>
+    <div class="lang-row">
+      <button class="lang active" data-lang="zh">中文</button>
+      <button class="lang" data-lang="en">English</button>
+      <button class="lang" data-lang="ko">한국어</button>
+    </div>
+    <h1 data-i18n="title">AI 实时步态分析系统</h1>
+    <p data-i18n="subtitle">支持摄像头实时分析、上传视频分析、CSV 数据分析</p>
+  </header>
+
+  <main class="container">
+    <section class="warning">
+      <strong data-i18n="noticeTitle">重要说明：</strong>
+      <span data-i18n="noticeText">本系统为教学与科研演示用途，不用于医学诊断。结果仅供参考。</span>
+    </section>
+
+    <section class="tabs">
+      <button class="tab active" data-tab="camera" data-i18n="tabCamera">实时摄像头</button>
+      <button class="tab" data-tab="video" data-i18n="tabVideo">上传视频</button>
+      <button class="tab" data-tab="csv" data-i18n="tabCsv">CSV 数据</button>
+    </section>
+
+    <section id="camera" class="panel active">
+      <div class="grid">
+        <div class="card media-card">
+          <h2 data-i18n="cameraTitle">摄像头实时步态分析</h2>
+          <p data-i18n="cameraHelp">点击开始后允许摄像头。请让全身进入画面，并在镜头前自然行走。</p>
+          <div class="video-wrap">
+            <video id="cameraVideo" playsinline muted></video>
+            <canvas id="cameraCanvas"></canvas>
+          </div>
+          <div class="actions">
+            <button id="startCamera" class="primary" data-i18n="startCamera">开始实时分析</button>
+            <button id="stopCamera" class="secondary" data-i18n="stopCamera">停止</button>
+            <button id="resetCamera" class="secondary" data-i18n="reset">重置</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="resultTitle">实时结果</h2>
+          <div class="metrics">
+            <div><span data-i18n="steps">步数</span><b id="camSteps">0</b></div>
+            <div><span data-i18n="cadence">步频</span><b id="camCadence">0</b><small>steps/min</small></div>
+            <div><span data-i18n="symmetry">左右对称性</span><b id="camSymmetry">--</b></div>
+            <div><span data-i18n="risk">风险提示</span><b id="camRisk">--</b></div>
+          </div>
+          <canvas id="camChart"></canvas>
+          <p id="camAdvice" class="advice">--</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="video" class="panel">
+      <div class="grid">
+        <div class="card media-card">
+          <h2 data-i18n="videoTitle">上传视频步态分析</h2>
+          <p data-i18n="videoHelp">上传侧面或正面走路视频，点击开始分析。</p>
+          <input id="videoFile" type="file" accept="video/*" />
+          <div class="video-wrap">
+            <video id="uploadVideo" controls playsinline></video>
+            <canvas id="videoCanvas"></canvas>
+          </div>
+          <div class="actions">
+            <button id="analyzeVideo" class="primary" data-i18n="analyzeVideo">开始分析视频</button>
+            <button id="resetVideo" class="secondary" data-i18n="reset">重置</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="videoResult">视频分析结果</h2>
+          <div class="metrics">
+            <div><span data-i18n="steps">步数</span><b id="vidSteps">0</b></div>
+            <div><span data-i18n="cadence">步频</span><b id="vidCadence">0</b><small>steps/min</small></div>
+            <div><span data-i18n="symmetry">左右对称性</span><b id="vidSymmetry">--</b></div>
+            <div><span data-i18n="risk">风险提示</span><b id="vidRisk">--</b></div>
+          </div>
+          <canvas id="vidChart"></canvas>
+          <p id="vidAdvice" class="advice">--</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="csv" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2 data-i18n="csvTitle">CSV 步态数据分析</h2>
+          <p data-i18n="csvHelp">上传 CSV。推荐包含 time 与 ankle_y / heel_y / signal 其中一列。</p>
+          <input id="csvFile" type="file" accept=".csv" />
+          <button id="analyzeCsv" class="primary" data-i18n="analyzeCsv">分析 CSV</button>
+          <div class="sample">
+            <b data-i18n="csvFormat">示例格式：</b>
+            <pre>time,ankle_y
+0.00,0.51
+0.03,0.56
+0.06,0.62</pre>
+          </div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="csvResult">CSV 分析结果</h2>
+          <div class="metrics">
+            <div><span data-i18n="steps">步数</span><b id="csvSteps">0</b></div>
+            <div><span data-i18n="cadence">步频</span><b id="csvCadence">0</b><small>steps/min</small></div>
+            <div><span data-i18n="variability">变异系数</span><b id="csvCv">--</b></div>
+            <div><span data-i18n="risk">风险提示</span><b id="csvRisk">--</b></div>
+          </div>
+          <canvas id="csvChart"></canvas>
+          <p id="csvAdvice" class="advice">--</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Kyungwoon_University-Weihayi · AI Gait Analysis Demo</footer>
+  <script src="app.js"></script>
+</body>
+</html>
